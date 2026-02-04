@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FaceTrace - Reverse Image Search Engine</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Background Elements -->
+    <div class="bg-grid"></div>
+    <div class="bg-gradient"></div>
+    
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <div class="logo-icon">
+                    <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                        <rect x="4" y="4" width="24" height="24" rx="4" stroke="currentColor" stroke-width="2"/>
+                        <circle cx="12" cy="12" r="2" fill="currentColor"/>
+                        <circle cx="20" cy="12" r="2" fill="currentColor"/>
+                        <path d="M10 20C10 20 12 22 16 22C20 22 22 20 22 20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <span class="logo-text">FaceTrace</span>
+            </div>
+            <div class="header-subtitle">AI-Powered Face Recognition & Information Extraction</div>
+        </header>
+
+        <!-- Upload Section -->
+        <div class="upload-section" id="uploadSection">
+            <div class="upload-zone" id="uploadZone">
+                <input type="file" id="fileInput" accept="image/*" hidden>
+                <div class="upload-icon">
+                    <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+                        <path d="M32 8L32 40M32 8L20 20M32 8L44 20" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M12 40L12 52C12 54.2091 13.7909 56 16 56L48 56C50.2091 56 52 54.2091 52 52L52 40" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <h2 class="upload-title">Drop your image here</h2>
+                <p class="upload-text">or click to browse</p>
+                <p class="upload-hint">Supports: JPG, PNG, GIF, WEBP (Max 10MB)</p>
+            </div>
+            
+            <!-- Image Preview -->
+            <div class="preview-container" id="previewContainer" style="display: none;">
+                <img id="imagePreview" src="" alt="Preview">
+                <div class="preview-actions">
+                    <button class="btn btn-secondary" id="changeImageBtn">Change Image</button>
+                    <button class="btn btn-primary" id="analyzeBtn">
+                        <span class="btn-text">Analyze Face</span>
+                        <span class="btn-icon">→</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading State -->
+        <div class="loading-section" id="loadingSection" style="display: none;">
+            <div class="loading-spinner"></div>
+            <h3 class="loading-title">Analyzing Image...</h3>
+            <p class="loading-step" id="loadingStep">Detecting faces in image</p>
+            <div class="loading-progress">
+                <div class="loading-progress-bar" id="progressBar"></div>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div class="results-section" id="resultsSection" style="display: none;">
+            <!-- Face Detection Results -->
+            <div class="result-card fade-in">
+                <div class="card-header">
+                    <h3 class="card-title">Face Detection</h3>
+                    <span class="badge" id="faceCountBadge">0 faces</span>
+                </div>
+                <div class="face-images">
+                    <div class="face-image-container">
+                        <img id="detectedFace" src="" alt="Detected Face">
+                        <p class="image-label">Extracted Face</p>
+                    </div>
+                    <div class="face-image-container">
+                        <img id="originalWithBoxes" src="" alt="Original with boxes">
+                        <p class="image-label">Detection Overlay</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Confidence Score -->
+            <div class="result-card fade-in" style="animation-delay: 0.1s;">
+                <div class="card-header">
+                    <h3 class="card-title">Identification Confidence</h3>
+                </div>
+                <div class="confidence-display">
+                    <div class="confidence-circle">
+                        <svg class="confidence-svg" viewBox="0 0 120 120">
+                            <circle class="confidence-bg" cx="60" cy="60" r="54"/>
+                            <circle class="confidence-progress" id="confidenceCircle" cx="60" cy="60" r="54"/>
+                        </svg>
+                        <div class="confidence-text">
+                            <span class="confidence-score" id="confidenceScore">0</span>
+                            <span class="confidence-label" id="confidenceLevel">Unknown</span>
+                        </div>
+                    </div>
+                    <div class="confidence-factors" id="confidenceFactors"></div>
+                </div>
+            </div>
+
+            <!-- AI Analysis -->
+            <div class="result-card fade-in" style="animation-delay: 0.2s;">
+                <div class="card-header">
+                    <h3 class="card-title">AI Analysis</h3>
+                    <span class="badge badge-ai">Gemini AI</span>
+                </div>
+                <div class="analysis-content" id="analysisContent">
+                    <p class="analysis-text">Analysis will appear here...</p>
+                </div>
+            </div>
+
+            <!-- Key Facts -->
+            <div class="result-card fade-in" id="keyFactsCard" style="animation-delay: 0.3s; display: none;">
+                <div class="card-header">
+                    <h3 class="card-title">Key Facts</h3>
+                </div>
+                <ul class="facts-list" id="factsList"></ul>
+            </div>
+
+            <!-- Sources -->
+            <div class="result-card fade-in" style="animation-delay: 0.4s;">
+                <div class="card-header">
+                    <h3 class="card-title">Sources</h3>
+                    <span class="badge" id="sourcesCount">0 sources</span>
+                </div>
+                <div class="sources-list" id="sourcesList"></div>
+            </div>
+
+            <!-- New Search Button -->
+            <button class="btn btn-large btn-secondary" id="newSearchBtn">
+                <span class="btn-icon">←</span>
+                <span class="btn-text">Start New Search</span>
+            </button>
+        </div>
+
+        <!-- Error Display -->
+        <div class="error-section" id="errorSection" style="display: none;">
+            <div class="error-icon">⚠️</div>
+            <h3 class="error-title">Oops! Something went wrong</h3>
+            <p class="error-message" id="errorMessage"></p>
+            <button class="btn btn-primary" id="retryBtn">Try Again</button>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Academic Project • Face Recognition System</p>
+            <p class="footer-note">⚠️ For educational purposes only. Respects privacy and ethical AI use.</p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
